@@ -1,0 +1,684 @@
+{
+ "balanceRecipes": 1,
+ "id": "notizen-2026-12",
+ "recipes": [
+  {
+   "name": "Shakshuka mit Spinat und Blumenkohl",
+   "cat": "Abend",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Blattspinat",
+     "q": "",
+     "u": "g",
+     "fid": "b:spinat"
+    },
+    {
+     "n": "Zwiebeln",
+     "q": "",
+     "u": "g",
+     "fid": "b:zwiebel"
+    },
+    {
+     "n": "Eier",
+     "q": "",
+     "u": "Stück",
+     "fid": "b:ei"
+    },
+    {
+     "n": "Tomaten",
+     "q": "",
+     "u": "g",
+     "fid": "b:tomate"
+    },
+    {
+     "n": "Blumenkohl",
+     "q": "",
+     "u": "g",
+     "fid": "b:blumenkohl"
+    }
+   ],
+   "steps": "Zubereitung wie Shakshuka."
+  },
+  {
+   "name": "Zoodles mit Tomatensoße und Sojageschnetzeltem",
+   "cat": "Abend",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Zucchini",
+     "q": "",
+     "u": "g",
+     "fid": "b:zucchini"
+    },
+    {
+     "n": "Tomatensoße",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Sojageschnetzeltes",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Couscous-Salat",
+   "cat": "Mittag",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Couscous",
+     "q": "",
+     "u": "g",
+     "fid": "b:couscous (roh)"
+    },
+    {
+     "n": "Gurke",
+     "q": "",
+     "u": "g",
+     "fid": "b:gurke"
+    },
+    {
+     "n": "Tomate",
+     "q": "",
+     "u": "g",
+     "fid": "b:tomate"
+    },
+    {
+     "n": "Paprika",
+     "q": "",
+     "u": "g",
+     "fid": "b:paprika"
+    },
+    {
+     "n": "Oliven",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Körni-Salat",
+   "cat": "Mittag",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Körniger Frischkäse",
+     "q": "",
+     "u": "g",
+     "fid": "b:korniger frischkase"
+    },
+    {
+     "n": "Gurken",
+     "q": "",
+     "u": "g",
+     "fid": "b:gurke"
+    },
+    {
+     "n": "Tomaten",
+     "q": "",
+     "u": "g",
+     "fid": "b:tomate"
+    },
+    {
+     "n": "Paprika",
+     "q": "",
+     "u": "g",
+     "fid": "b:paprika"
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Körni mit Banane und Früchten",
+   "cat": "Frühstück",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Körniger Frischkäse",
+     "q": "",
+     "u": "g",
+     "fid": "b:korniger frischkase"
+    },
+    {
+     "n": "Banane",
+     "q": "",
+     "u": "Stück",
+     "fid": "b:banane"
+    },
+    {
+     "n": "Früchte nach Wahl",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Ofengemüse",
+   "cat": "Abend",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Gemüse nach Wahl",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Salatblatt-Wraps mit Gemüse und Körni",
+   "cat": "Mittag",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Salatblätter",
+     "q": "",
+     "u": "g",
+     "fid": "b:blattsalat"
+    },
+    {
+     "n": "Gemüse nach Wahl",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Körniger Frischkäse",
+     "q": "",
+     "u": "g",
+     "fid": "b:korniger frischkase"
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Tomatensalat",
+   "cat": "Snack",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Tomaten",
+     "q": "",
+     "u": "g",
+     "fid": "b:tomate"
+    },
+    {
+     "n": "Zwiebeln",
+     "q": "",
+     "u": "g",
+     "fid": "b:zwiebel"
+    },
+    {
+     "n": "Basilikum",
+     "q": 1,
+     "u": "Prise",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Gedämpftes Gemüse",
+   "cat": "Abend",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Brokkoli",
+     "q": "",
+     "u": "g",
+     "fid": "b:brokkoli"
+    },
+    {
+     "n": "Karotten",
+     "q": "",
+     "u": "g",
+     "fid": "b:karotte"
+    },
+    {
+     "n": "Tomaten",
+     "q": "",
+     "u": "g",
+     "fid": "b:tomate"
+    },
+    {
+     "n": "Zucchini",
+     "q": "",
+     "u": "g",
+     "fid": "b:zucchini"
+    },
+    {
+     "n": "Gemüsebrühe",
+     "q": 1,
+     "u": "Prise",
+     "fid": ""
+    }
+   ],
+   "steps": "Gemüse in Wasser mit Gemüsebrühe dämpfen."
+  },
+  {
+   "name": "Couscous-Auflauf mit Feta und Spinat",
+   "cat": "Meal Prep",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Couscous",
+     "q": "",
+     "u": "g",
+     "fid": "b:couscous (roh)"
+    },
+    {
+     "n": "Wasser",
+     "q": "",
+     "u": "ml",
+     "fid": ""
+    },
+    {
+     "n": "Feta",
+     "q": "",
+     "u": "g",
+     "fid": "b:feta"
+    },
+    {
+     "n": "Gemüse nach Wahl",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Oliven",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Spinat",
+     "q": "",
+     "u": "g",
+     "fid": "b:spinat"
+    }
+   ],
+   "steps": "Alles in eine Auflaufform geben.\nCa. 20 Minuten backen."
+  },
+  {
+   "name": "Körni mit Ei, Paprika und Schnittlauch",
+   "cat": "Frühstück",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Körniger Frischkäse",
+     "q": "",
+     "u": "g",
+     "fid": "b:korniger frischkase"
+    },
+    {
+     "n": "Eier",
+     "q": 2,
+     "u": "Stück",
+     "fid": "b:ei"
+    },
+    {
+     "n": "Paprika",
+     "q": "",
+     "u": "g",
+     "fid": "b:paprika"
+    },
+    {
+     "n": "Schnittlauch",
+     "q": 1,
+     "u": "Prise",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Zucchini-Omelette",
+   "cat": "Frühstück",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Zucchini, geraspelt",
+     "q": "",
+     "u": "g",
+     "fid": "b:zucchini"
+    },
+    {
+     "n": "Eier",
+     "q": 2,
+     "u": "Stück",
+     "fid": "b:ei"
+    },
+    {
+     "n": "Körniger Frischkäse",
+     "q": "",
+     "u": "g",
+     "fid": "b:korniger frischkase"
+    }
+   ],
+   "steps": "Zucchini raspeln.\nMit den Eiern und etwas Körni mischen.\nIn der Pfanne wie ein Omelette braten."
+  },
+  {
+   "name": "Körni-Pizza",
+   "cat": "Abend",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Körniger Frischkäse",
+     "q": "",
+     "u": "g",
+     "fid": "b:korniger frischkase"
+    },
+    {
+     "n": "Eier",
+     "q": 2,
+     "u": "Stück",
+     "fid": "b:ei"
+    },
+    {
+     "n": "Gewürze",
+     "q": 1,
+     "u": "Prise",
+     "fid": ""
+    },
+    {
+     "n": "Tomatensoße",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Zwiebeln",
+     "q": "",
+     "u": "g",
+     "fid": "b:zwiebel"
+    }
+   ],
+   "steps": "Körni und Eier verrühren und würzen.\nBei 180 °C Umluft 15 bis 20 Minuten backen.\nMit Tomatensoße und Zwiebeln belegen und noch einmal 10 Minuten backen.\nSüße Variante: Proteinpulver mit in den Teig geben."
+  },
+  {
+   "name": "Protein-Sommerrollen aus dem Airfryer",
+   "cat": "Süßes",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Sommerrollenpapier",
+     "q": "",
+     "u": "Stück",
+     "fid": ""
+    },
+    {
+     "n": "Äpfel oder Beeren",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Schokoproteinpulver",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Wasser",
+     "q": "",
+     "u": "ml",
+     "fid": ""
+    }
+   ],
+   "steps": "Schokoprotein mit Wasser zu einer dicken Masse mischen.\nMit Äpfeln oder Beeren in das Sommerrollenpapier einrollen.\nIm Airfryer backen."
+  },
+  {
+   "name": "Körni-Chips",
+   "cat": "Snack",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Körniger Frischkäse",
+     "q": "",
+     "u": "g",
+     "fid": "b:korniger frischkase"
+    },
+    {
+     "n": "Gewürze",
+     "q": 1,
+     "u": "Prise",
+     "fid": ""
+    }
+   ],
+   "steps": "Körni in kleinen Häufchen verteilen und würzen.\nCa. 15 Minuten in den Airfryer."
+  },
+  {
+   "name": "Kartoffeln mit Feta light",
+   "cat": "Abend",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Kartoffeln",
+     "q": "",
+     "u": "g",
+     "fid": "b:kartoffeln"
+    },
+    {
+     "n": "Feta light",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Süßkartoffel mit Feta",
+   "cat": "Abend",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Süßkartoffel",
+     "q": "",
+     "u": "g",
+     "fid": "b:susskartoffel"
+    },
+    {
+     "n": "Feta",
+     "q": "",
+     "u": "g",
+     "fid": "b:feta"
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Süßkartoffel mit veganem Hack und Feta light",
+   "cat": "Abend",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Süßkartoffel",
+     "q": "",
+     "u": "g",
+     "fid": "b:susskartoffel"
+    },
+    {
+     "n": "Veganes Hack",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Feta light",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Kichererbsen-Bowl mit Joghurtdressing",
+   "cat": "Mittag",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Kichererbsen",
+     "q": "",
+     "u": "g",
+     "fid": "b:kichererbsen (dose)"
+    },
+    {
+     "n": "Gemüse nach Wahl",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Joghurt fürs Dressing",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Buchweizen mit süßem Proteinpulver",
+   "cat": "Frühstück",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Buchweizen",
+     "q": "",
+     "u": "g",
+     "fid": "b:buchweizen (roh)"
+    },
+    {
+     "n": "Proteinpulver, süß",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Buchweizen mit gekochtem Ei",
+   "cat": "Mittag",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Buchweizen",
+     "q": "",
+     "u": "g",
+     "fid": "b:buchweizen (roh)"
+    },
+    {
+     "n": "Ei, gekocht",
+     "q": 1,
+     "u": "Stück",
+     "fid": "b:ei"
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Mozzarella light mit Tomaten und Ei",
+   "cat": "Mittag",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Mozzarella light",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Tomaten",
+     "q": "",
+     "u": "g",
+     "fid": "b:tomate"
+    },
+    {
+     "n": "Eier",
+     "q": 2,
+     "u": "Stück",
+     "fid": "b:ei"
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Mozzarella light mit Tomaten und Handkäs",
+   "cat": "Abend",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Mozzarella light",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Tomaten",
+     "q": "",
+     "u": "g",
+     "fid": "b:tomate"
+    },
+    {
+     "n": "Handkäs",
+     "q": "",
+     "u": "g",
+     "fid": "b:handkase"
+    }
+   ],
+   "steps": ""
+  },
+  {
+   "name": "Protein-Joghurt mit Beeren",
+   "cat": "Frühstück",
+   "por": 1,
+   "ing": [
+    {
+     "n": "Fage Joghurt 0,2 % Fett",
+     "q": 150,
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Vetain Proteinpulver",
+     "q": 30,
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Fayn Geschmackspulver",
+     "q": 10,
+     "u": "g",
+     "fid": ""
+    },
+    {
+     "n": "Gefrorene Beeren",
+     "q": "",
+     "u": "g",
+     "fid": "b:beeren (tk)"
+    },
+    {
+     "n": "Vetain Soja-Crispies",
+     "q": "",
+     "u": "g",
+     "fid": ""
+    }
+   ],
+   "steps": ""
+  }
+ ]
+}

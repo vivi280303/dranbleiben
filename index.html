@@ -306,7 +306,8 @@ const FOODS=[
 ['Passierte Tomaten',30,1.3,5,0.2],['Kokosmilch',180,1.7,3,18],
 ['Banane',90,1.1,21,0.2,120],['Apfel',54,0.3,12,0.2,150],['Beeren (TK)',45,1,8,0.4],['Erdbeeren',32,0.7,6,0.4],['Heidelbeeren',45,0.6,8,0.6],
 ['Mandeln',590,22,6,52],['Walnüsse',665,15,7,64],['Erdnussbutter',610,25,13,50],['Chiasamen',490,17,8,31],
-['Olivenöl',880,0,0,100],['Butter',740,0.7,0.6,83],['Sahne 30 %',290,2.4,3,30],['Honig',305,0.4,76,0],['Zucker',400,0,100,0],['Zartbitterschokolade 70 %',560,8,33,42,10]
+['Olivenöl',880,0,0,100],['Butter',740,0.7,0.6,83],['Sahne 30 %',290,2.4,3,30],['Honig',305,0.4,76,0],['Zucker',400,0,100,0],['Zartbitterschokolade 70 %',560,8,33,42,10],
+['Blumenkohl',25,1.9,3,0.3],['Buchweizen (roh)',343,13,62,3.4],['Handkäse',120,28,0,0.5]
 ].map(a=>({id:'b:'+norm(a[0]),n:a[0],kcal:a[1],p:a[2],c:a[3],f:a[4],pc:a[5]||0,b:1}));
 const SK='dranbleiben.v1';
 const F=n=>'b:'+norm(n);
@@ -358,9 +359,9 @@ const routine=id=>S.routines.find(r=>r.id===id);
 const allFoods=()=>[...S.foods,...FOODS];
 const food=id=>id?allFoods().find(f=>f.id===id):null;
 function grams(i){const f=food(i.fid),q=num(i.q);switch(i.u){case'g':case'ml':return q;case'Stück':return f&&f.pc?q*f.pc:null;case'EL':return q*15;case'TL':return q*5;default:return 0}}
-function recNut(r){if(r.man)return{...r.man,miss:0};let t={kcal:0,p:0,c:0,f:0},miss=0;
-  for(const i of r.ing||[]){const f=food(i.fid),g=grams(i);if(i.u==='Prise')continue;if(!f||g==null){miss++;continue}for(const x of['kcal','p','c','f'])t[x]+=f[x]*g/100}
-  const p=Math.max(1,num(r.por)||1);return{kcal:t.kcal/p,p:t.p/p,c:t.c/p,f:t.f/p,miss}}
+function recNut(r){if(r.man)return{...r.man,miss:0,noq:0};let t={kcal:0,p:0,c:0,f:0},miss=0,noq=0;
+  for(const i of r.ing||[]){const f=food(i.fid),g=grams(i);if(i.u==='Prise')continue;if(!num(i.q)){miss++;noq++;continue}if(!f||g==null){miss++;continue}for(const x of['kcal','p','c','f'])t[x]+=f[x]*g/100}
+  const p=Math.max(1,num(r.por)||1);return{kcal:t.kcal/p,p:t.p/p,c:t.c/p,f:t.f/p,miss,noq}}
 function dayNut(k){return(S.meals[k]||[]).reduce((a,m)=>({kcal:a.kcal+m.kcal,p:a.p+m.p,c:a.c+m.c,f:a.f+m.f}),{kcal:0,p:0,c:0,f:0})}
 const fmtQ=(q,u)=>u==='Prise'?'1 Prise':`${fN(q,q<10?1:0)} ${u}`;
 
@@ -443,7 +444,7 @@ function renderFood(){
     const q=norm(fq),list=S.recipes.filter(r=>(fcat==='Alle'||(fcat==='Favoriten'?r.fav:r.cat===fcat))&&(!q||norm(r.name+' '+(r.ing||[]).map(i=>i.n).join(' ')).includes(q)));
     B.innerHTML=`<input class="search" id="fq" type="search" placeholder="Rezept oder Zutat suchen" value="${esc(fq)}">
       <div class="chips scroll" style="margin-top:10px">${cats.map(c=>`<button class="chip" data-act="fcat" data-c="${esc(c)}" aria-pressed="${c===fcat}">${esc(c)}</button>`).join('')}</div>
-      ${list.length?`<div class="rgrid">${list.map(r=>{const n=recNut(r);return `<button class="rec" data-act="recipe" data-r="${esc(r.id)}"><span class="cat">${esc(r.cat||'')}${r.fav?' · ★':''}${r.sample?' · Beispiel':''}</span><b>${esc(r.name)}</b><small class="num">${fN(n.kcal)} kcal · ${fN(n.p)} g Eiweiß<br>pro Portion</small></button>`}).join('')}</div>`
+      ${list.length?`<div class="rgrid">${list.map(r=>{const n=recNut(r);return `<button class="rec" data-act="recipe" data-r="${esc(r.id)}"><span class="cat">${esc(r.cat||'')}${r.fav?' · ★':''}${r.sample?' · Beispiel':''}</span><b>${esc(r.name)}</b><small class="num">${n.noq?'Mengen fehlen noch':n.miss&&n.kcal<1?'Noch ohne Nährwerte':`${fN(n.kcal)} kcal · ${fN(n.p)} g Eiweiß<br>${n.miss?'Mengen unvollständig':'pro Portion'}`}</small></button>`}).join('')}</div>`
       :`<div class="empty" style="margin-top:12px">${S.recipes.length?'Nichts gefunden.':'Dein Kochbuch ist leer. Tippe auf „+ Neu“.'}</div>`}`;
     $('#fq').oninput=e=>{fq=e.target.value;const pos=e.target.selectionStart;renderFood();const n=$('#fq');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}};
   }else if(fseg==='shop'){
@@ -623,7 +624,7 @@ function mealSheet(k,back){
     <label class="f">Mahlzeit</label><div class="chips">${SLOTS.map(x=>`<button class="chip" data-s="sl" data-v="${x}" aria-pressed="${x===slot}">${x}</button>`).join('')}</div>
     ${mode==='r'?`<input class="search" id="mq" type="search" placeholder="Rezept suchen" value="${esc(q)}">
       <div class="list" style="margin-top:8px">${list.map(r=>{const rn=recNut(r);return `<button class="row" style="text-align:left;${r.id===sel?'border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)':''}" data-s="pick" data-r="${esc(r.id)}"><span><b>${esc(r.name)}</b><small class="num">${fN(rn.kcal)} kcal · ${fN(rn.p)} g Eiweiß pro Portion</small></span><span style="color:var(--pri);font-weight:800;padding-right:8px">${r.id===sel?'✓':''}</span></button>`}).join('')||'<div class="empty">Kein Rezept gefunden.</div>'}</div>
-      ${sr?`<label class="f">Wie viele Portionen?</label><div class="step"><button data-s="pm">−</button><b class="num">${fN(por,1)}</b><button data-s="pp">+</button><span class="sub num">= ${fN(n.kcal*por)} kcal · ${fN(n.p*por)} g Eiweiß</span></div>`:''}`
+      ${sr?`<label class="f">Wie viele Portionen?</label><div class="step"><button data-s="pm">−</button><b class="num">${fN(por,1)}</b><button data-s="pp">+</button><span class="sub num">${n.noq||n.kcal<1?'Rezept noch ohne Nährwerte':`= ${fN(n.kcal*por)} kcal · ${fN(n.p*por)} g Eiweiß`}</span></div>`:''}`
     :`<label class="f" for="qn">Was?</label><input class="in-t" id="qn" maxlength="60" placeholder="z. B. Proteinriegel">
       <div class="four" style="margin-top:12px"><div><label for="qk">kcal</label><input class="in-t" id="qk" inputmode="decimal"></div><div><label for="qp">Eiweiß g</label><input class="in-t" id="qp" inputmode="decimal"></div><div><label for="qc">KH g</label><input class="in-t" id="qc" inputmode="decimal"></div><div><label for="qf">Fett g</label><input class="in-t" id="qf" inputmode="decimal"></div></div>`}
     <div class="acts"><button class="btn ghost" data-s="x">Abbrechen</button><button class="btn" data-s="ok">Eintragen</button></div>`,P=>{
@@ -644,28 +645,57 @@ function recipeView(id){
   const r=S.recipes.find(x=>x.id===id);if(!r)return;let por=num(r.por)||1;
   const draw=()=>{const n=recNut(r),f=por/(num(r.por)||1);
     openSheet(`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><span class="tag" style="margin:0">${esc(r.cat||'Rezept')}</span>${r.sample?'<span class="tag">Beispiel</span>':''}<h2 style="margin:8px 0 0">${esc(r.name)}</h2></div><button class="ib" data-s="fav" aria-label="Favorit" style="color:var(--pri);font-size:22px">${r.fav?'★':'☆'}</button></div>
-    <div class="nut num"><div><b>${fN(n.kcal)}</b><small>kcal</small></div><div><b>${fN(n.p)} g</b><small>Eiweiß</small></div><div><b>${fN(n.c)} g</b><small>KH</small></div><div><b>${fN(n.f)} g</b><small>Fett</small></div></div>
-    <p class="note" style="margin-top:-4px">pro Portion${r.man?', selbst eingetragen':n.miss?` · ${n.miss} Zutat${n.miss===1?'':'en'} ohne Nährwerte`:''}</p>
+    ${n.noq||n.kcal<1?`<div class="card" style="margin:12px 0;background:var(--sky);color:var(--sky-ink);border:0"><b>${n.noq?'Mengen fehlen noch':'Noch ohne Nährwerte'}</b><br><small>${n.noq?`Bei ${n.noq} Zutat${n.noq===1?'':'en'} fehlt die Menge. `:''}Tippe auf „Bearbeiten“ und trag die Mengen ein, dann rechnet die App Kalorien und Eiweiß aus. Produkte, die die App nicht kennt, legst du unter Küche → Lebensmittel mit den Werten von der Packung an.</small></div>`:`<div class="nut num"><div><b>${fN(n.kcal)}</b><small>kcal</small></div><div><b>${fN(n.p)} g</b><small>Eiweiß</small></div><div><b>${fN(n.c)} g</b><small>KH</small></div><div><b>${fN(n.f)} g</b><small>Fett</small></div></div>
+    <p class="note" style="margin-top:-4px">pro Portion${r.man?', selbst eingetragen':n.miss?` · ${n.miss} Zutat${n.miss===1?'':'en'} ohne Menge oder Nährwerte`:''}</p>`}
     <div class="h2row" style="margin-top:16px"><h2 style="font-size:17px">Zutaten</h2><div class="step"><button data-s="pm" aria-label="weniger Portionen">−</button><b class="num" style="font-size:15px;min-width:0">${fN(por,1)} Port.</b><button data-s="pp" aria-label="mehr Portionen">+</button></div></div>
-    ${(r.ing||[]).map(i=>`<div class="ing"><span>${esc(i.n)}</span><span class="num">${esc(fmtQ(num(i.q)*(i.u==='Prise'?1:f),i.u))}</span></div>`).join('')||'<p class="sub">Keine Zutaten eingetragen.</p>'}
+    ${(r.ing||[]).map(i=>`<div class="ing"><span>${esc(i.n)}</span><span class="num">${i.u==='Prise'?'nach Geschmack':num(i.q)?esc(fmtQ(num(i.q)*f,i.u)):''}</span></div>`).join('')||'<p class="sub">Keine Zutaten eingetragen.</p>'}
     ${r.steps?`<h2 style="font-size:17px">Zubereitung</h2><ol class="steps">${r.steps.split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
     <div class="acts"><button class="btn ghost" data-s="edit">Bearbeiten</button><button class="btn soft" data-s="shop">Auf Einkaufsliste</button><button class="btn" data-s="eat">Gegessen</button></div>`,P=>on(P,s=>{
       if(s==='fav'){r.fav=r.fav?0:1;save();draw()}else if(s==='pm'){por=Math.max(.5,por-(por>1?1:.5));draw()}else if(s==='pp'){por=Math.min(40,por+(por<1?.5:1));draw()}
       else if(s==='edit')recipeEdit(id);
       else if(s==='shop'){const u=snapshot();let c=0;for(const i of r.ing||[]){if(i.u==='Prise')continue;const q=num(i.q)*f;const ex=S.shop.find(x=>!x.done&&x.k===norm(i.n)+'|'+i.u);
-        if(ex){ex.q+=q;ex.n=fmtQ(ex.q,i.u)+' '+i.n}else S.shop.push({id:uid(),k:norm(i.n)+'|'+i.u,q,n:fmtQ(q,i.u)+' '+i.n});c++}save();toast(`${c} Zutaten auf der Einkaufsliste`,u)}
+        if(!q){if(!S.shop.some(x=>!x.done&&norm(x.n)===norm(i.n)))S.shop.push({id:uid(),n:i.n});c++;continue}if(ex){ex.q+=q;ex.n=fmtQ(ex.q,i.u)+' '+i.n}else S.shop.push({id:uid(),k:norm(i.n)+'|'+i.u,q,n:fmtQ(q,i.u)+' '+i.n});c++}save();toast(`${c} Zutaten auf der Einkaufsliste`,u)}
       else if(s==='eat'){const cid=id;mealSheet(tk(),()=>recipeView(cid));setTimeout(()=>{const b=$('#panel [data-s=pick][data-r="'+CSS.escape(cid)+'"]');if(b)b.click()},0)}
     }))};
   draw();
 }
 
-function recipeEdit(id){
+function matchFood(name){const n=norm(name);let best=null,bl=0;
+  for(const f of allFoods()){const base=norm(f.n).replace(/\s*\(.*?\)/g,'').replace(/\s+\d.*$/,'').trim();if(base.length<2||base.length<=bl)continue;
+    const re=new RegExp('(^|[\\s-])'+base.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(re.test(n)){best=f;bl=base.length}}return best}
+function parseRecipe(txt){
+  const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3},UM={g:'g',gr:'g',gramm:'g',kg:'kg',ml:'ml',l:'l',liter:'l',el:'EL',essloffel:'EL',tl:'TL',teeloffel:'TL',stuck:'Stück',stk:'Stück',st:'Stück',prise:'Prise',prisen:'Prise'};
+  const out={name:'',ing:[],steps:[],por:0,man:null};let mode='';
+  for(let l of txt.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){
+    const h=norm(l).replace(/[:\s]+$/,'');
+    if(/^(zutaten|zutat|einkauf)/.test(h)&&l.length<30){mode='i';continue}
+    if(/^(zubereitung|anleitung|so geht|schritte|zubereiten|rezept)/.test(h)&&l.length<30){mode='s';continue}
+    l=l.replace(/^[-•*–·▪◦]\s*/,'');
+    const pm=h.match(/(?:fur\s*)?(\d+)\s*(portion|personen|pers\b)/);if(pm&&l.length<40){out.por=+pm[1];continue}
+    const nm=h.match(/^(kcal|kalorien|eiweiss|protein|kohlenhydrate|kh|fett)\b[^\d]*(\d+(?:[.,]\d+)?)|^(\d+(?:[.,]\d+)?)\s*(?:g\s*)?(kcal|kalorien|eiweiss|protein|kohlenhydrate|kh|fett)\b/);
+    if(nm&&l.length<45){const w=nm[1]||nm[4],v=num(nm[2]||nm[3]);out.man||={kcal:0,p:0,c:0,f:0};out.man[/kcal|kalorien/.test(w)?'kcal':/eiweiss|protein/.test(w)?'p':/fett/.test(w)?'f':'c']=v;continue}
+    if(!out.name&&!mode&&!out.ing.length&&!out.steps.length&&!/^\d/.test(l)){out.name=l;continue}
+    if(mode==='s'){out.steps.push(l.replace(/^\d+[.)]\s+/,''));continue}
+    if(mode!=='i'&&/^\d+[.)]\s+\D/.test(l)){out.steps.push(l.replace(/^\d+[.)]\s+/,''));continue}
+    const m=l.match(/^(\d+(?:[.,]\d+)?|[½¼¾⅓⅔])(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(.*)$/);
+    if(m&&m[2]){let q=FR[m[1]]??num(m[1]),rest=m[2],u='Stück';const w=rest.match(/^(\S+)\s+(.+)$/);
+      if(w&&UM[norm(w[1].replace(/\.$/,''))]){u=UM[norm(w[1].replace(/\.$/,''))];rest=w[2]}else{const g=rest.match(/^(g|gr|ml|kg|l)\b\.?\s*(.+)$/i);if(g){u=UM[g[1].toLowerCase()];rest=g[2]}}
+      if(u==='kg'){u='g';q*=1000}if(u==='l'){u='ml';q*=1000}
+      const f=matchFood(rest);out.ing.push({n:rest,q,u,fid:f&&!(u==='Stück'&&!f.pc)?f.id:(f?f.id:'')});continue}
+    if(mode==='i'||(l.length<=35&&!/[.!]$/.test(l)&&!out.steps.length)){const f=matchFood(l);out.ing.push({n:l,q:1,u:'Prise',fid:f?f.id:''});continue}
+    out.steps.push(l)}
+  return out}
+function recipeEdit(id,preset){
   const r=id?S.recipes.find(x=>x.id===id):null;
-  let D={name:r?r.name:'',cat:r?r.cat:'Mittag',por:r?r.por:2,steps:r?r.steps||'':'',ing:r?(r.ing||[]).map(i=>({...i})):[{n:'',q:'',u:'g',fid:''}],man:r&&r.man?{...r.man}:null},act=-1;
-  const prev=()=>{const n=recNut(D);return D.man?'Eigene Werte pro Portion werden verwendet.':`Berechnet pro Portion: <b class="num">${fN(n.kcal)} kcal · ${fN(n.p)} g Eiweiß · ${fN(n.c)} g KH · ${fN(n.f)} g Fett</b>${n.miss?`<br>${n.miss} Zutat${n.miss===1?'':'en'} ohne Nährwerte. Wähle sie aus der Vorschlagsliste oder leg sie unter „Lebensmittel“ an.`:''}`};
-  const meta=i=>{const f=food(i.fid);if(i.u==='Prise')return['','zählt nicht mit'];if(!f)return['','keine Nährwerte, aus Vorschlägen wählen'];if(i.u==='Stück'&&!f.pc)return['','für „Stück“ fehlt das Gewicht, nimm g'];return['ok','✓ '+f.n]};
-  const ingHtml=()=>D.ing.map((i,x)=>{const[c,t]=meta(i);return `<div class="ingrow"><input class="in-t" data-g="n" data-i="${x}" value="${esc(i.n)}" placeholder="Zutat" maxlength="60" autocomplete="off"><input class="in-t" data-g="q" data-i="${x}" value="${esc(i.q)}" inputmode="decimal" placeholder="Menge"><select data-g="u" data-i="${x}">${UNITS.map(u=>`<option${u===i.u?' selected':''}>${u}</option>`).join('')}</select><button class="x" data-s="di" data-i="${x}" aria-label="Zutat entfernen">×</button></div><div class="ingmeta ${c}" id="im${x}">${esc(t)}</div><div id="sg${x}"></div>`}).join('');
+  let D=preset||{name:r?r.name:'',cat:r?r.cat:'Mittag',por:r?r.por:2,steps:r?r.steps||'':'',ing:r?(r.ing||[]).map(i=>({...i})):[{n:'',q:'',u:'g',fid:''}],man:r&&r.man?{...r.man}:null},act=-1;
+  const prev=()=>{const n=recNut(D);return D.man?'Eigene Werte pro Portion werden verwendet.':n.noq?`Bei ${n.noq} Zutat${n.noq===1?'':'en'} fehlt noch die Menge. Sobald alle Mengen eingetragen sind, siehst du hier Kalorien und Eiweiß pro Portion.`:`Berechnet pro Portion: <b class="num">${fN(n.kcal)} kcal · ${fN(n.p)} g Eiweiß · ${fN(n.c)} g KH · ${fN(n.f)} g Fett</b>${n.miss?`<br>${n.miss} Zutat${n.miss===1?'':'en'} ohne Nährwerte. Wähle sie aus der Vorschlagsliste oder leg sie unter „Lebensmittel“ an.`:''}`};
+  const meta=i=>{const f=food(i.fid);if(i.u==='Prise')return['','zählt nicht mit'];if(!num(i.q))return['',f?'Menge fehlt · '+f.n:'Menge fehlt'];if(!f)return['','keine Nährwerte, aus Vorschlägen wählen'];if(i.u==='Stück'&&!f.pc)return['','für „Stück“ fehlt das Gewicht, nimm g'];return['ok','✓ '+f.n]};
+  const ingHtml=()=>D.ing.map((i,x)=>{const[c,t]=meta(i);return `<div class="ingrow"><input class="in-t" data-g="n" data-i="${x}" value="${esc(i.n)}" placeholder="Zutat" maxlength="60" autocomplete="off"><input class="in-t" data-g="q" data-i="${x}" value="${num(i.q)?esc(String(i.q).replace('.',',')):''}" inputmode="decimal" placeholder="Menge"><select data-g="u" data-i="${x}">${UNITS.map(u=>`<option${u===i.u?' selected':''}>${u}</option>`).join('')}</select><button class="x" data-s="di" data-i="${x}" aria-label="Zutat entfernen">×</button></div><div class="ingmeta ${c}" id="im${x}">${esc(t)}</div><div id="sg${x}"></div>`}).join('');
   openSheet(`<h2>${r?'Rezept bearbeiten':'Neues Rezept'}</h2>
+   <button class="btn soft" data-s="paste" style="width:100%">Aus Notizen einfügen</button>
+   <div id="pbox" hidden><textarea id="ptxt" placeholder="Rezept hier einfügen, zum Beispiel:&#10;Linsen-Curry&#10;200 g rote Linsen&#10;1 Zwiebel&#10;400 ml Kokosmilch&#10;Zwiebel anbraten, alles 15 Minuten köcheln."></textarea>
+   <div class="acts" style="margin-top:8px"><button class="btn" data-s="pgo">Übernehmen</button></div>
+   <p class="note">Erste Zeile wird der Name, Zeilen mit Mengen werden Zutaten, der Rest die Zubereitung. Steht „450 kcal“ oder „30 g Eiweiß“ drin, wird das als Wert pro Portion übernommen. Danach kannst du alles prüfen und anpassen.</p></div>
    <label class="f" for="rn">Name</label><input class="in-t" id="rn" maxlength="60" value="${esc(D.name)}" placeholder="z. B. Protein-Pancakes">
    <label class="f">Kategorie</label><div class="chips">${CATS.map(c=>`<button class="chip" data-s="cat" data-c="${c}" aria-pressed="${c===D.cat}">${c}</button>`).join('')}</div>
    <label class="f">Portionen</label><div class="step"><button data-s="pm">−</button><b class="num" id="rp">${fN(D.por)}</b><button data-s="pp">+</button></div>
@@ -690,7 +720,12 @@ function recipeEdit(id){
     P.addEventListener('mousedown',e=>{if(e.target.closest('.sugg'))e.preventDefault()});
     let arm=false;
     on(P,(s,b)=>{
-      if(s==='cat'){D.cat=b.dataset.c;P.querySelectorAll('[data-s=cat]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===D.cat))}
+      if(s==='paste'){const bx=$('#pbox');bx.hidden=!bx.hidden;if(!bx.hidden)$('#ptxt').focus()}
+      else if(s==='pgo'){const t=$('#ptxt').value;if(!t.trim()){toast('Füge zuerst ein Rezept ein');return}const o=parseRecipe(t);readMan();
+        D.name=$('#rn').value.trim()||o.name;D.steps=[$('#rs').value.trim(),...o.steps].filter(Boolean).join('\n');
+        D.ing=[...D.ing.filter(i=>i.n.trim()),...o.ing];if(!D.ing.length)D.ing=[{n:'',q:'',u:'g',fid:''}];if(o.por)D.por=o.por;if(o.man)D.man=o.man;
+        recipeEdit(id,D);const k=o.ing.filter(i=>i.fid).length;toast(`${o.ing.length} Zutaten übernommen, ${k} mit Nährwerten`)}
+      else if(s==='cat'){D.cat=b.dataset.c;P.querySelectorAll('[data-s=cat]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===D.cat))}
       else if(s==='pm'||s==='pp'){D.por=Math.max(1,Math.min(20,num(D.por)+(s==='pp'?1:-1)));$('#rp').textContent=D.por;upd()}
       else if(s==='ai'){D.ing.push({n:'',q:'',u:'g',fid:''});redrawIngs();P.querySelectorAll('[data-g=n]')[D.ing.length-1].focus()}
       else if(s==='di'){D.ing.splice(+b.dataset.i,1);redrawIngs()}
@@ -732,8 +767,8 @@ function settingsSheet(){
    <div class="card"><b>Sicherung</b><p class="sub" style="margin:4px 0 0">Alles liegt nur auf diesem Gerät. Exportiere regelmäßig eine Sicherung, besonders vor einem Handywechsel.</p>
    <div class="acts" style="margin-top:12px"><button class="btn ghost" data-s="exp">Exportieren</button><button class="btn ghost" data-s="imp">Importieren</button></div><input type="file" id="impF" accept="application/json,.json" hidden></div>
    <div class="card" style="margin-top:10px"><b>Habits</b><p class="sub" style="margin:4px 0 0">${S.habits.length} Habit${S.habits.length===1?'':'s'} angelegt</p><div class="acts" style="margin-top:12px"><button class="btn ghost" data-s="hab">Habits verwalten</button></div></div>
-   <p class="note">Balance · Version 2.2</p>`,P=>{
-    $('#impF').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.habits)||typeof d.checks!=='object')throw 0;
+   <p class="note">Balance · Version 2.4</p>`,P=>{
+    $('#impF').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.balanceRecipes){const n=importRecipes(d);closeSheet();toast(n?`${n} Rezepte hinzugefügt`:'Alle Rezepte waren schon da');ev.target.value='';return}if(!Array.isArray(d.habits)||typeof d.checks!=='object')throw 0;
       const u=snapshot();S=d;migrate();save();closeSheet();toast('Sicherung geladen',u)}catch(x){toast('Datei ist keine gültige Sicherung')}ev.target.value=''};
     on(P,async s=>{if(s==='hab')habitsSheet();else if(s==='imp')$('#impF').click();
       else if(s==='exp'){const txt=JSON.stringify(S),name=`balance-sicherung-${tk()}.json`;
@@ -769,7 +804,14 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.datase
 
 let lastDay=tk();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(tk()!==lastDay){lastDay=tk();cur=today()}render()});
-render();
+function importRecipes(d){let n=0;S.imp||={};
+  for(const r of d.recipes||[]){if(!r||!r.name||S.recipes.some(x=>norm(x.name)===norm(r.name)))continue;
+    S.recipes.push({id:uid(),name:String(r.name).slice(0,60),cat:CATS.includes(r.cat)?r.cat:'Mittag',por:Math.max(1,num(r.por)||1),steps:String(r.steps||'').slice(0,3000),
+      ing:(r.ing||[]).map(i=>({n:String(i.n||'').slice(0,60),q:num(i.q),u:UNITS.includes(i.u)?i.u:'g',fid:i.fid&&food(i.fid)?i.fid:''})).filter(i=>i.n)});n++}
+  if(d.id)S.imp[d.id]=1;save();render();return n}
+async function autoImport(){try{const r=await fetch('rezepte.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(!d.balanceRecipes||!d.id||(S.imp&&S.imp[d.id]))return;
+  const n=importRecipes(d);if(n)toast(`${n} Rezepte in dein Kochbuch übernommen`)}catch(e){}}
+render();autoImport();
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
