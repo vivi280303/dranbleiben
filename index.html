@@ -424,8 +424,8 @@ function renderToday(){
     return `<div class="row"><div><b><span class="dot" style="--c:${esc(h.color)}"></span>${esc(h.name)}</b><small>${h.goal>1?esc(fN(h.goal,1)+' '+(h.unit||''))+' · ':''}${s?s+(s===1?' Tag':' Tage')+' am Stück':'Serie startet heute'}</small></div>${habitCtl(h,k,'data-h')}</div>`}).join('')
     :`<div class="empty">${S.habits.length?'Für diesen Tag ist kein Habit geplant.':'Noch keine Habits. Tippe auf „Bearbeiten“.'}</div>`;
   const ms=S.meals[k]||[];
-  $('#tMeals').innerHTML=ms.length?ms.map(m=>`<div class="meal"><div><b>${esc(m.name)}</b><small>${esc(m.slot||'')}${m.por&&m.rid?' · '+fN(m.por,1)+' Portion'+(m.por==1?'':'en'):''} · ${fN(m.p)} g Eiweiß</small></div><span class="k num">${fN(m.kcal)} kcal</span><button class="x" data-act="delmeal" data-k="${k}" data-m="${esc(m.id)}" aria-label="Mahlzeit entfernen">×</button></div>`).join('')
-    :'<div class="empty">Noch keine Mahlzeit. Wähle ein Rezept oder trag schnell etwas ein.</div>';
+  $('#tMeals').innerHTML=ms.length?ms.map(m=>`<div class="meal"><div><b>${esc(m.name)}</b><small>${esc(m.slot||'')}${m.amt?' · '+esc(m.amt):''}${m.por&&m.rid?' · '+fN(m.por,1)+' Portion'+(m.por==1?'':'en'):''} · ${fN(m.p)} g Eiweiß</small></div><span class="k num">${fN(m.kcal)} kcal</span><button class="x" data-act="delmeal" data-k="${k}" data-m="${esc(m.id)}" aria-label="Mahlzeit entfernen">×</button></div>`).join('')
+    :'<div class="empty">Noch nichts eingetragen. Tippe auf „+ Mahlzeit“ für ein Lebensmittel wie Ei oder Banane, ein Rezept oder eigene Werte.</div>';
   renderInfo(k);renderQuick(k);
   $('#tTot').innerHTML=ms.length?`<span>Summe <b>${fN(dn.kcal)} kcal</b></span><span>Eiweiß <b>${fN(dn.p)} g</b></span><span>Kohlenhydrate <b>${fN(dn.c)} g</b></span><span>Fett <b>${fN(dn.f)} g</b></span>`:'';
 }
@@ -447,11 +447,11 @@ function renderInfo(k){const E=$('#tInfo');let h='';
           <div><b>${kd?fN(kc/kd):'–'}</b><small>kcal im Schnitt${kd?` (${kd} Tag${kd===1?'':'e'} eingetragen)`:''}</small></div><div><b>${dw!=null?(dw>0?'+':dw<0?'−':'±')+fN(Math.abs(dw),1)+' kg':'–'}</b><small>Gewicht zur Vorwoche</small></div></div></div>`}}}
   E.innerHTML=h}
 function recentMeals(k){const seen=new Map();
-  for(let i=1;i<=21;i++){for(const m of S.meals[key(addD(parse(k),-i))]||[]){const id=m.rid&&S.recipes.some(r=>r.id===m.rid)?'r:'+m.rid:'n:'+norm(m.name);const e=seen.get(id);if(e)e.n++;else seen.set(id,{id,m,n:1,i})}}
-  const now=new Set((S.meals[k]||[]).map(m=>m.rid?'r:'+m.rid:'n:'+norm(m.name)));
+  for(let i=1;i<=21;i++){for(const m of S.meals[key(addD(parse(k),-i))]||[]){const id=m.rid&&S.recipes.some(r=>r.id===m.rid)?'r:'+m.rid:'n:'+norm(m.name)+(m.amt?'|'+m.amt:'');const e=seen.get(id);if(e)e.n++;else seen.set(id,{id,m,n:1,i})}}
+  const now=new Set((S.meals[k]||[]).map(m=>m.rid?'r:'+m.rid:'n:'+norm(m.name)+(m.amt?'|'+m.amt:'')));
   return[...seen.values()].filter(e=>!now.has(e.id)).sort((a,b)=>b.n-a.n||a.i-b.i).slice(0,8)}
 let quickList=[];
-function renderQuick(k){quickList=recentMeals(k);$('#tQuick').innerHTML=quickList.length?quickList.map((e,i)=>`<button class="chip" data-act="quick" data-i="${i}">+ ${esc(e.m.name.length>26?e.m.name.slice(0,25)+'…':e.m.name)}</button>`).join(''):''}
+function renderQuick(k){quickList=recentMeals(k);$('#tQuick').innerHTML=quickList.length?quickList.map((e,i)=>`<button class="chip" data-act="quick" data-i="${i}">+ ${esc(e.m.name.length>26?e.m.name.slice(0,25)+'…':e.m.name)}${e.m.amt?' · '+esc(e.m.amt):''}</button>`).join(''):''}
 
 /* ---------- Kalender ---------- */
 function renderCal(){
@@ -604,7 +604,7 @@ function daySheet(k){
      <div><label class="f" for="no">Notiz</label><input class="in-t" id="no" maxlength="120" value="${w&&w.note?esc(w.note):''}" placeholder="z. B. lief gut"></div></div>
      ${w?'<div class="acts"><button class="btn ghost" data-s="rm">Training löschen</button></div>':''}`)}
    ${fold('hb','Habits',hs.length?`${hd} von ${hs.length} erledigt`:'Keine geplant',hs.length?`<div class="list" id="dh">${hs.map(h=>`<div class="row"><b><span class="dot" style="--c:${esc(h.color)}"></span>${esc(h.name)}</b>${habitCtl(h,k,'data-dh')}</div>`).join('')}</div>`:'<p class="sub">An diesem Tag ist kein Habit geplant.</p>')}
-   ${fold('es','Essen',ms.length?`${fN(dn.kcal)} kcal · ${fN(dn.p)} g Eiweiß`:'Nichts eingetragen',(ms.length?ms.map(m=>`<div class="ing"><span>${esc(m.name)}<br><small class="sub">${esc(m.slot||'')}</small></span><span class="num">${fN(m.kcal)} kcal · ${fN(m.p)} g E</span></div>`).join('')+`<div class="totals num"><span>Summe <b>${fN(dn.kcal)} kcal</b></span><span>Eiweiß <b>${fN(dn.p)} g</b></span></div>`:'')+'<div class="acts"><button class="btn soft" data-s="meal">+ Mahlzeit</button></div>')}
+   ${fold('es','Essen',ms.length?`${fN(dn.kcal)} kcal · ${fN(dn.p)} g Eiweiß`:'Nichts eingetragen',(ms.length?ms.map(m=>`<div class="ing"><span>${esc(m.name)}<br><small class="sub">${esc(m.slot||'')}${m.amt?' · '+esc(m.amt):''}</small></span><span class="num">${fN(m.kcal)} kcal · ${fN(m.p)} g E</span></div>`).join('')+`<div class="totals num"><span>Summe <b>${fN(dn.kcal)} kcal</b></span><span>Eiweiß <b>${fN(dn.p)} g</b></span></div>`:'')+'<div class="acts"><button class="btn soft" data-s="meal">+ Mahlzeit</button></div>')}
    <div class="acts"><button class="btn" data-s="ok">Fertig</button></div>`,P=>{
     let sel=w?types.findIndex(t=>t.l===type):-1;
     P.querySelectorAll('details[data-fold]').forEach(x=>x.addEventListener('toggle',()=>{x.open?dayOpen.add(x.dataset.fold):dayOpen.delete(x.dataset.fold)}));
@@ -699,27 +699,51 @@ const slotNow=()=>{const h=new Date().getHours();return SLOTS[h<11?0:h<15?1:h<21
 function addMeal(k,m){(S.meals[k]||=[]).push({id:uid(),...m});S.meals[k].sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot));save()}
 function eatRecipe(r,por){const n=recNut(r),u=snapshot();addMeal(tk(),{rid:r.id,name:r.name,por,slot:slotNow(),kcal:n.kcal*por,p:n.p*por,c:n.c*por,f:n.f*por});
   if(navigator.vibrate)try{navigator.vibrate(10)}catch(e){}toast(n.noq||n.kcal<1?`${r.name}: eingetragen, noch ohne Nährwerte`:`Heute eingetragen: ${fN(n.kcal*por)} kcal`,u)}
+const FILL=new Set(['gekocht','gekochtes','gekochte','gekochter','ein','eine','einen','roh','rohes','frisch','frische','frisches','stuck','g','ml','gramm','hart','weich','hartgekocht','hartgekochtes','gebraten','gebratenes']);
+function foodSearch(q){q=norm(q).trim();if(!q)return[];const ws=q.split(/[\s,]+/).filter(w=>w.length>=2&&!FILL.has(w));
+  const sc=f=>{const n=norm(f.n),base=n.replace(/\s*\(.*?\)/g,'').trim(),nw=n.split(/[\s,()\-\/]+/).filter(Boolean);
+    if(base===q||n===q)return 100;if(ws.length&&ws.join(' ')===base)return 95;if(n.startsWith(q))return 80;
+    if(ws.length&&ws.every(w=>nw.some(x=>x.startsWith(w)))){return nw[0]&&ws.some(w=>nw[0]===w)?75:60}
+    if(q.length>=3&&n.includes(q))return 40;return 0};
+  return allFoods().map(f=>({f,s:sc(f)})).filter(x=>x.s).sort((a,b)=>b.s-a.s||(a.f.b?1:0)-(b.f.b?1:0)||a.f.n.length-b.f.n.length).slice(0,30).map(x=>x.f)}
+let mealMode='l';
 function mealSheet(k){
-  let mode=S.recipes.length?'r':'q',sel=null,por=1,slot=slotNow(),q='';
-  const draw=()=>{const list=S.recipes.filter(r=>!q||norm(r.name).includes(norm(q)));const sr=sel&&S.recipes.find(r=>r.id===sel),n=sr&&recNut(sr);
+  let mode=mealMode,sel=null,por=1,slot=slotNow(),q='',fq2='',fsel=null,amt=100,unit='g';
+  const fNut=()=>{const f=food(fsel);if(!f)return null;const g=unit==='Stück'?amt*(f.pc||0):amt;return{f,g,kcal:f.kcal*g/100,p:f.p*g/100,c:f.c*g/100,fat:f.f*g/100}};
+  const fPrev=()=>{const n=fNut();return n?`= <b class="num">${fN(n.kcal)} kcal · ${fN(n.p,1)} g Eiweiß</b>${unit==='Stück'?` <span class="sub">(${fN(n.g)} g)</span>`:''}`:''};
+  const fList=()=>{const L=foodSearch(fq2);return(fq2.trim()?(L.length?L.map(f=>`<button class="row" style="text-align:left;${f.id===fsel?'border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)':''}" data-s="fpick" data-f="${esc(f.id)}"><span><b>${esc(f.n)}</b><small class="num">${fN(f.kcal)} kcal · ${fN(f.p,1)} g Eiweiß pro 100 g${f.pc?` · 1 Stück ≈ ${fN(f.pc)} g`:''}</small></span><span style="color:var(--pri);font-weight:800;padding-right:8px">${f.id===fsel?'✓':''}</span></button>`).join(''):'<div class="empty">In deiner Liste nicht gefunden.</div>')
+      +`<button class="btn soft" data-s="offq" style="width:100%">„${esc(fq2.trim())}“ online suchen</button>`:'<p class="note">Tippe ein, was du gegessen hast, zum Beispiel Ei, Banane oder Skyr. Gefunden wird alles aus deiner Lebensmittel-Liste, auch was du online gespeichert hast.</p>')};
+  const draw=()=>{const list=S.recipes.filter(r=>!q||norm(r.name).includes(norm(q)));const sr=sel&&S.recipes.find(r=>r.id===sel),n=sr&&recNut(sr);const sf=food(fsel);
     openSheet(`<h2>Mahlzeit · ${esc(fmt(parse(k),{weekday:'short',day:'numeric',month:'short'}))}</h2>
-    <div class="seg" style="margin-top:0"><button data-s="m" data-v="r" aria-pressed="${mode==='r'}">Aus Kochbuch</button><button data-s="m" data-v="q" aria-pressed="${mode==='q'}">Schnell eintragen</button></div>
+    <div class="seg" style="margin-top:0"><button data-s="m" data-v="l" aria-pressed="${mode==='l'}">Lebensmittel</button><button data-s="m" data-v="r" aria-pressed="${mode==='r'}">Rezept</button><button data-s="m" data-v="q" aria-pressed="${mode==='q'}">Eigene Werte</button></div>
     <label class="f">Mahlzeit</label><div class="chips">${SLOTS.map(x=>`<button class="chip" data-s="sl" data-v="${x}" aria-pressed="${x===slot}">${x}</button>`).join('')}</div>
-    ${mode==='r'?`<input class="search" id="mq" type="search" placeholder="Rezept suchen" value="${esc(q)}">
-      <div class="list" style="margin-top:8px">${list.map(r=>{const rn=recNut(r);return `<button class="row" style="text-align:left;${r.id===sel?'border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)':''}" data-s="pick" data-r="${esc(r.id)}"><span><b>${esc(r.name)}</b><small class="num">${fN(rn.kcal)} kcal · ${fN(rn.p)} g Eiweiß pro Portion</small></span><span style="color:var(--pri);font-weight:800;padding-right:8px">${r.id===sel?'✓':''}</span></button>`}).join('')||'<div class="empty">Kein Rezept gefunden.</div>'}</div>
+    ${mode==='l'?`${sf?`<div class="card" style="margin-top:14px;border-color:var(--pri)"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>${esc(sf.n)}</b><button class="lnk" data-s="fclr" style="min-height:0">Ändern</button></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><input class="in-t" id="famt" inputmode="decimal" value="${esc(String(amt).replace('.',','))}" style="width:96px"><div class="chips">${['g',...(sf.pc?['Stück']:[])].map(u=>`<button class="chip" data-s="fu" data-u="${u}" aria-pressed="${u===unit}">${u==='g'?(/milch|saft|getrank|wasser|ol\b/.test(norm(sf.n))?'g / ml':'g'):'Stück'}</button>`).join('')}</div></div>
+        <div style="margin-top:10px;font-size:15px" id="fprev">${fPrev()}</div></div>`
+      :`<input class="search" id="mf" type="search" placeholder="Lebensmittel suchen, z. B. Ei" value="${esc(fq2)}" autocomplete="off"><div class="list" id="ml" style="margin-top:8px">${fList()}</div>`}`
+    :mode==='r'?`<input class="search" id="mq" type="search" placeholder="Rezept suchen" value="${esc(q)}">
+      <div class="list" style="margin-top:8px">${list.map(r=>{const rn=recNut(r);return `<button class="row" style="text-align:left;${r.id===sel?'border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)':''}" data-s="pick" data-r="${esc(r.id)}"><span><b>${esc(r.name)}</b><small class="num">${rn.noq||rn.kcal<1?'noch ohne Nährwerte':`${fN(rn.kcal)} kcal · ${fN(rn.p)} g Eiweiß pro Portion`}</small></span><span style="color:var(--pri);font-weight:800;padding-right:8px">${r.id===sel?'✓':''}</span></button>`}).join('')||'<div class="empty">Kein Rezept gefunden.</div>'}</div>
       ${sr?`<label class="f">Wie viele Portionen?</label><div class="step"><button data-s="pm">−</button><b class="num">${fN(por,1)}</b><button data-s="pp">+</button><span class="sub num">${n.noq||n.kcal<1?'Rezept noch ohne Nährwerte':`= ${fN(n.kcal*por)} kcal · ${fN(n.p*por)} g Eiweiß`}</span></div>`:''}`
     :`<label class="f" for="qn">Was?</label><input class="in-t" id="qn" maxlength="60" placeholder="z. B. Proteinriegel">
       <div class="four" style="margin-top:12px"><div><label for="qk">kcal</label><input class="in-t" id="qk" inputmode="decimal"></div><div><label for="qp">Eiweiß g</label><input class="in-t" id="qp" inputmode="decimal"></div><div><label for="qc">KH g</label><input class="in-t" id="qc" inputmode="decimal"></div><div><label for="qf">Fett g</label><input class="in-t" id="qf" inputmode="decimal"></div></div>`}
     <div class="acts"><button class="btn ghost" data-s="x">Abbrechen</button><button class="btn" data-s="ok">Eintragen</button></div>`,P=>{
       const mq=$('#mq');if(mq)mq.oninput=e=>{q=e.target.value;draw();const n=$('#mq');n.focus();n.setSelectionRange(q.length,q.length)};
+      const mf=$('#mf');if(mf){mf.oninput=e=>{fq2=e.target.value;$('#ml').innerHTML=fList()};if(!fq2)setTimeout(()=>{try{mf.focus()}catch(e){}},60)}
+      const fa=$('#famt');if(fa)fa.oninput=e=>{amt=num(e.target.value);$('#fprev').innerHTML=fPrev()};
       on(P,(s,b)=>{
-        if(s==='m'){mode=b.dataset.v;draw()}else if(s==='sl'){slot=b.dataset.v;P.querySelectorAll('[data-s=sl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===slot))}
+        if(s==='m'){mode=mealMode=b.dataset.v;draw()}else if(s==='sl'){slot=b.dataset.v;P.querySelectorAll('[data-s=sl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===slot))}
+        else if(s==='fpick'){const f=food(b.dataset.f);fsel=f.id;unit=f.pc?'Stück':'g';amt=f.pc?1:100;draw();const i=$('#famt');i&&i.select()}
+        else if(s==='fclr'){fsel=null;draw()}
+        else if(s==='fu'){const f=food(fsel);if(b.dataset.u===unit)return;unit=b.dataset.u;amt=unit==='Stück'?Math.max(1,Math.round(amt/(f.pc||1))):Math.round(amt*(f.pc||1));draw()}
+        else if(s==='offq')offSheet(fq2.trim(),f=>{fsel=f.id;unit='g';amt=100;mode='l';draw()});
         else if(s==='pick'){sel=b.dataset.r;draw()}else if(s==='pm'){por=Math.max(.5,por-.5);draw()}else if(s==='pp'){por=Math.min(20,por+.5);draw()}
         else if(s==='x')goBack();
         else if(s==='ok'){let m;
-          if(mode==='r'){if(!sr){toast('Wähle ein Rezept');return}m={id:uid(),rid:sr.id,name:sr.name,por,slot,kcal:n.kcal*por,p:n.p*por,c:n.c*por,f:n.f*por}}
-          else{const name=$('#qn').value.trim();if(!name){$('#qn').focus();toast('Was hast du gegessen?');return}m={id:uid(),name,slot,kcal:num($('#qk').value),p:num($('#qp').value),c:num($('#qc').value),f:num($('#qf').value)}}
-          (S.meals[k]||=[]).push(m);S.meals[k].sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot));save();toast('Eingetragen');goBack()}
+          if(mode==='l'){const fn=fNut();if(!fn){toast('Wähle ein Lebensmittel');const i=$('#mf');i&&i.focus();return}if(!(amt>0)){toast('Wie viel?');$('#famt').focus();return}
+            m={fid:fn.f.id,name:fn.f.n,amt:unit==='Stück'?`${fN(amt,1)} Stück`:`${fN(amt)} g`,slot,kcal:fn.kcal,p:fn.p,c:fn.c,f:fn.fat}}
+          else if(mode==='r'){if(!sr){toast('Wähle ein Rezept');return}m={rid:sr.id,name:sr.name,por,slot,kcal:n.kcal*por,p:n.p*por,c:n.c*por,f:n.f*por}}
+          else{const name=$('#qn').value.trim();if(!name){$('#qn').focus();toast('Was hast du gegessen?');return}m={name,slot,kcal:num($('#qk').value),p:num($('#qp').value),c:num($('#qc').value),f:num($('#qf').value)}}
+          addMeal(k,m);toast('Eingetragen');goBack()}
       })},'meal:'+k,draw)};
   draw();
 }
@@ -903,7 +927,7 @@ function settingsSheet(){
    <div class="acts" style="margin-top:12px"><button class="btn ghost" data-s="exp">Exportieren</button><button class="btn ghost" data-s="imp">Importieren</button></div><input type="file" id="impF" accept="application/json,.json" hidden></div>
    <div class="card" style="margin-top:10px"><b>Habits</b><p class="sub" style="margin:4px 0 0">${S.habits.length} Habit${S.habits.length===1?'':'s'} angelegt</p><div class="acts" style="margin-top:12px"><button class="btn ghost" data-s="hab">Habits verwalten</button></div></div>
    ${ns?`<div class="card" style="margin-top:10px"><b>Beispiele</b><p class="sub" style="margin:4px 0 0">${ns} Beispiel${ns===1?'':'e'} von mir (Rezepte und Trainings mit dem Etikett „Beispiel“). Deine eigenen Sachen bleiben.</p><div class="acts" style="margin-top:12px"><button class="btn ghost" data-s="samp">Beispiele entfernen</button></div></div>`:''}
-   <p class="note">Balance · Version 3.0 · Online-Lebensmitteldaten von Open Food Facts (openfoodfacts.org, Lizenz ODbL)</p>`,P=>{
+   <p class="note">Balance · Version 3.1 · Online-Lebensmitteldaten von Open Food Facts (openfoodfacts.org, Lizenz ODbL)</p>`,P=>{
     $('#impF').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.balanceRecipes){const n=importRecipes(d);closeSheet();toast(n?`${n} Rezepte hinzugefügt`:'Alle Rezepte waren schon da');ev.target.value='';return}if(!Array.isArray(d.habits)||typeof d.checks!=='object')throw 0;
       const u=snapshot();S=d;migrate();save();closeSheet();toast('Sicherung geladen',u)}catch(x){toast('Datei ist keine gültige Sicherung')}ev.target.value=''};
     let arm=false;
@@ -932,7 +956,7 @@ const A={
   revX:()=>{const w=wd(today());S.revSeen=key(addD(today(),w===6?-6:-7));save();renderToday()},
   quick:b=>{const e=quickList[+b.dataset.i];if(!e)return;const k=key(cur),r=e.m.rid&&S.recipes.find(x=>x.id===e.m.rid),u=snapshot();
     if(r){const n=recNut(r),por=e.m.por||1;addMeal(k,{rid:r.id,name:r.name,por,slot:slotNow(),kcal:n.kcal*por,p:n.p*por,c:n.c*por,f:n.f*por})}
-    else addMeal(k,{name:e.m.name,slot:slotNow(),kcal:e.m.kcal,p:e.m.p,c:e.m.c,f:e.m.f});
+    else addMeal(k,{name:e.m.name,...(e.m.fid?{fid:e.m.fid}:{}),...(e.m.amt?{amt:e.m.amt}:{}),slot:slotNow(),kcal:e.m.kcal,p:e.m.p,c:e.m.c,f:e.m.f});
     renderToday();toast(e.m.name+' eingetragen',u)},
   measure:b=>measureSheet(b.dataset.k||null),metric:b=>{metric=b.dataset.m;renderBody()},range:b=>{range=+b.dataset.r;renderBody()}
 };
